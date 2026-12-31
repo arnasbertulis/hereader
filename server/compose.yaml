@@ -1,3 +1,7 @@
+# Pinned to what the directory name already produced. The volumes are named
+# after it, so a different project name starts with an empty database.
+name: server
+
 services:
   db:
     image: postgres:17
@@ -100,29 +104,31 @@ services:
   # Caddy plus the compiled web bundle, built by CI from app/web.Dockerfile.
   # It has no `build` stanza because building it needs a `flutter build web`
   # to have run first, and because ADR 0006 already establishes that this
-  # layer cannot be exercised locally at all: the hereader.arnasbertulis.com
-  # hostname resolves to the server's IP, so a local Caddy fails its ACME
-  # challenge. Local
-  # work runs `docker compose up db app` and talks to the service directly.
-  caddy:
+  # layer is not part of local work, which runs `docker compose up db app` and
+  # talks to the service directly.
+  #
+  # It publishes no ports. The server's shared proxy owns 80 and 443 and
+  # reaches this container by name over `edge` (ADR 0041).
+  web:
     image: ghcr.io/arnasbertulis/hereader-web:${HEREADER_TAG:-local}
-    container_name: hereader-caddy
+    container_name: hereader-web
     restart: unless-stopped
     depends_on:
       - app
-    ports:
-      - "80:80"
-      - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Cloudflare's Origin Pull CA — public, not a secret (ADR 0039).
-      - ./cloudflare-origin-pull-ca.pem:/etc/caddy/cloudflare-origin-pull-ca.pem:ro
-      - caddy-data:/data
-      - caddy-config:/config
+    networks:
+      - default
+      - edge
+
+networks:
+  # Shared by every app on the server and created there once, by hand. Only
+  # `web` joins it, so the database and the service stay unreachable from other
+  # projects.
+  edge:
+    external: true
 
 volumes:
   db-data:
   db-backups:
-  caddy-data:
-  caddy-config:
   catalogue-covers:

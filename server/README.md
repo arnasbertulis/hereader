@@ -58,19 +58,19 @@ cp .env.example .env   # then edit JWT_SECRET and DATABASE_PASSWORD
 docker compose up --build -d db app
 ```
 
-Compose defines four services: Postgres, this service, Caddy, and the backup
-job described below. Only Caddy
-publishes ports to the world; the service binds to `127.0.0.1:8080` and the
+Compose defines four services: Postgres, this service, `web`, and the backup
+job described below. None of them publishes a port to the world: a proxy shared
+by every app on the server owns 80 and 443 and reaches `web` over a Docker
+network named `edge` ([ADR 0041](../docs/adr/0041-a-shared-edge-proxy-owns-the-public-ports.md)).
+The service binds to `127.0.0.1:8080` and the
 database publishes nothing at all, which is why a development container must
 not reuse the name `hereader-db` — it would be replaced by one nothing on the
 host machine can reach.
 
-Caddy is named out of the command above rather than brought up. It runs
+`web` is left out of the command above. It runs
 `ghcr.io/arnasbertulis/hereader-web`, an image CI builds by copying the
-compiled Flutter bundle into `caddy:2`, and its certificate is issued against
-`hereader.arnasbertulis.com`, a hostname whose DNS A record resolves to the
-server's IP — so a local one has nothing to serve and would fail its ACME
-challenge anyway. `app`'s image tag
+compiled Flutter bundle into `caddy:2`, so locally there is no bundle for it to
+serve, and it needs the `edge` network to exist. `app`'s image tag
 comes from `HEREADER_TAG` in `.env`, defaulting to `local`, which is what
 `--build` produces here and what `server/deploy.sh` overwrites with a commit
 sha on the server. See [ADR 0023](../docs/adr/0023-continuous-deployment.md).
