@@ -8,6 +8,39 @@ same tag.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-31
+
+A reading profile can be saved as a file and imported from one, so it can be
+shared without an account; an import always adds a profile and never replaces
+one. Playback keeps to the speed you set: late timers no longer add up over a
+book, which had made fast reading measurably slower than the setting. Heading
+numbers and list markers no longer cause a sentence pause, and a malformed
+EPUB that declares an oversized index is refused before it is read.
+
+On the server, hereader now sits behind a proxy shared with other apps instead
+of owning the public ports itself. A deploy that fails its health check is
+rolled back to the release before it, except for this one, which has to be
+undone by hand.
+
+## [0.7.0] — 2026-10-10
+
+Settings now warns when the accent you picked fails contrast against the
+reading background, and a book with no chapters shows a distinct signal instead
+of an empty chapter list. Ids on figures and tables the reader drops now carry
+to the next block, so links into them still land. Resuming playback holds only
+the time remaining on the current word instead of the full duration, and EPUB
+import caps zip inflation by the bytes actually produced rather than the size
+the archive declares.
+
+The server has dependency bumps only, with no behaviour change.
+
+## [0.6.0] — 2026-09-17
+
+Text size now reaches more of the app: Free books and Library tiles grow with
+it, and the chapter list and filter labels no longer clip at large sizes. Longer
+explanations in the profile editor and beside sliders move behind info buttons,
+and a slider saves once when you let go rather than on every step.
+
 ## [0.5.3] — 2026-09-15
 
 Sharing a link to hereader now shows a preview card — the app's name, what it
@@ -120,7 +153,10 @@ Covers everything through the deployment change: the service and the web
 bundle built into container images by CI and pulled by the server, over a key
 restricted to the deploy script.
 
-[Unreleased]: https://github.com/arnasbertulis/hereader/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/arnasbertulis/hereader/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/arnasbertulis/hereader/releases/tag/v0.8.0
+[0.7.0]: https://github.com/arnasbertulis/hereader/releases/tag/v0.7.0
+[0.6.0]: https://github.com/arnasbertulis/hereader/releases/tag/v0.6.0
 [0.5.3]: https://github.com/arnasbertulis/hereader/releases/tag/v0.5.3
 [0.5.2]: https://github.com/arnasbertulis/hereader/releases/tag/v0.5.2
 [0.5.1]: https://github.com/arnasbertulis/hereader/releases/tag/v0.5.1
