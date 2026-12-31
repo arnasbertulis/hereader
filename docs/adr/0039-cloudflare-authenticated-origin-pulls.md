@@ -4,7 +4,9 @@ Date: 2026-09-15
 
 ## Status
 
-Accepted.
+Accepted. The certificate check described here still applies, but moved out of
+this repository to the server's shared proxy: see
+[ADR 0041](0041-a-shared-edge-proxy-owns-the-public-ports.md).
 
 ## Context
 

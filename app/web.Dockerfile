@@ -14,7 +14,7 @@
 #
 # The Caddyfile is deliberately still a bind mount in compose.yaml. Serving
 # config changes far more often than it changes together with the bundle,
-# and mounting it keeps `docker compose restart caddy` as the way to apply
+# and mounting it keeps `docker compose restart web` as the way to apply
 # one.
 FROM caddy:2
 
